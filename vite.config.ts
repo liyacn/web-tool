@@ -1,0 +1,29 @@
+import adapter from '@sveltejs/adapter-static';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+	plugins: [
+		svelteDevtools(),
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =>
+					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+			},
+			adapter: adapter({
+				pages: 'dist',
+				assets: 'dist',
+				fallback: undefined,
+				precompress: false,
+				strict: true
+			})
+		})
+	],
+	devtools: { apply: 'serve', clientAuth: true },
+	build: {
+		// svelte-jsoneditor 体积较大，且已按 /json 路由拆分、仅访问 JSON 页时加载
+		chunkSizeWarningLimit: 800
+	}
+});
